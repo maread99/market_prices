@@ -91,17 +91,17 @@ for label, url in [
 "
 ```
 
-Then, run the test suite with options as determined by the reachability results:
+Then, run the test suite under the highest Python version that the project supports (i.e. the highest version in the `python-version` list of the matrix in @.github/workflows/build-test.yml), with options as determined by the reachability results:
 - If **both reachable**: run the full test suite:
   ```bash
-  uv run pytest -v
+  uv run --python <highest_version> pytest -v
   ```
 - **otherwise** use the pytest --ignore option to exclude the test module(s) correponding with the unreachable service(s):
   - if yahoo unreachable then '--ignore=tests/test_yahoo.py'
   - if raw.github.com unreachable then '--ignore=tests/test_calendar_utils.py'
   For example, if both yahoo and raw.github.com are unreachable then the command will be:
   ```bash
-  uv run pytest --ignore=tests/test_yahoo.py --ignore=tests/test_calendar_utils.py -v
+  uv run --python <highest_version> pytest --ignore=tests/test_yahoo.py --ignore=tests/test_calendar_utils.py -v
   ```
 
 **Interpreting the local test results:**
@@ -127,7 +127,7 @@ Iterate on this process until:
 IMPORTANT: in this step you should not run the full test suite, rather validate fixes by re-running only the previously failing tests. Example to run a specific test:
 
 ```bash
-pytest tests/test_module.py::test_name
+uv run --python <highest_version> pytest tests/test_module.py::test_name
 ```
 
 ### 7. Raise PR
@@ -217,6 +217,8 @@ The following warnings are considered UNFIXABLE and you should not attempt to fi
 - `PricesMissingWarning`.
 
 All other warnings are considered fixable.
+
+A warning's origin is the file that the warning reports, not the package that issued the warning.
 
 ## Adding dependencies
 ```bash
