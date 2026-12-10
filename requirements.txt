@@ -14,13 +14,13 @@ colorama==0.4.6 ; sys_platform == 'win32'
     # via tqdm
 curl-cffi==0.17.0
     # via yahooquery
-exchange-calendars==4.13.3
+exchange-calendars==4.13.4
     # via market-prices
-idna==3.20
+idna==3.21
     # via requests
 korean-lunar-calendar==0.4.0
     # via exchange-calendars
-lxml==6.1.3
+lxml==6.2.1
     # via yahooquery
 numpy==2.2.6 ; python_full_version < '3.11'
     # via
@@ -42,7 +42,7 @@ pandas==2.3.3 ; python_full_version < '3.11'
     #   exchange-calendars
     #   market-prices
     #   yahooquery
-pandas==3.1.1 ; python_full_version >= '3.11'
+pandas==3.1.2 ; python_full_version >= '3.11'
     # via
     #   exchange-calendars
     #   market-prices
@@ -54,9 +54,13 @@ pycparser==3.12 ; python_full_version >= '3.11' and implementation_name != 'PyPy
 pyluach==2.3.0
     # via exchange-calendars
 python-dateutil==3.0.0 ; python_full_version < '3.11'
-    # via pandas
+    # via
+    #   exchange-calendars
+    #   pandas
 python-dateutil==4.0.0 ; python_full_version >= '3.11'
-    # via pandas
+    # via
+    #   exchange-calendars
+    #   pandas
 pytz==2026.6 ; python_full_version < '3.11'
     # via pandas
 requests==2.34.2
@@ -67,7 +71,7 @@ six==1.17.0 ; python_full_version < '3.11'
     # via python-dateutil
 soupsieve==2.10 ; python_full_version < '3.11.5'
     # via beautifulsoup4
-soupsieve==4.1.3 ; python_full_version >= '3.11.5'
+soupsieve==4.1.4 ; python_full_version >= '3.11.5'
     # via beautifulsoup4
 toolz==1.2.0
     # via exchange-calendars

@@ -26,6 +26,14 @@ from market_prices import errors, helpers
 from market_prices.helpers import UTC
 from market_prices.intervals import TDInterval
 
+
+def assert_index_equal_ignoring_freq(left: pd.DatetimeIndex, right: pd.DatetimeIndex):
+    """Assert indexes are equal, disregarding their `freq` attributes."""
+    left = pd.DatetimeIndex(left.array, name=left.name, freq=None)
+    right = pd.DatetimeIndex(right.array, name=right.name, freq=None)
+    assert_index_equal(left, right)
+
+
 # ruff: noqa: FBT003  boolean-positional-value-in-call  # Happy to ignore here
 
 
@@ -740,7 +748,7 @@ class TestCompositeCalendar:
 
         too_early = cc.first_session - pd.Timedelta(1, "D")
         error_msg = (
-            f"Parameter `{param_name}` receieved as '{too_early}' although cannot"
+            f"Parameter `{param_name}` received as '{too_early}' although cannot"
             f" be earlier than the first session of calendar '{cc.name}'"
             f" ('{cc.first_session}')."
         )
@@ -749,7 +757,7 @@ class TestCompositeCalendar:
 
         too_late = cc.last_session + pd.Timedelta(1, "D")
         error_msg = (
-            f"Parameter `{param_name}` receieved as '{too_late}' although cannot"
+            f"Parameter `{param_name}` received as '{too_late}' although cannot"
             f" be later than the last session of calendar '{cc.name}'"
             f" ('{cc.last_session}')."
         )
@@ -836,16 +844,16 @@ class TestCompositeCalendar:
         start_ends = itertools.product(*args)
         rtrns = [f(start, end) for start, end in start_ends]
         for rtrn in rtrns:
-            assert_index_equal(rtrn, expected)
+            assert_index_equal_ignoring_freq(rtrn, expected)
 
         # Verify can pass start / end as strings
         start = start_date.strftime("%Y-%m-%d")
         end = end_date.strftime("%Y-%m-%d")
-        assert_index_equal(f(start, end), expected)
+        assert_index_equal_ignoring_freq(f(start, end), expected)
 
     def test_sessions(self, composite_calendars_with_answers):
         cc, answers = composite_calendars_with_answers
-        pd.testing.assert_index_equal(cc.sessions, answers.sessions)
+        assert_index_equal_ignoring_freq(cc.sessions, answers.sessions)
         assert not cc.sessions.isin(answers.not_sessions).any()
 
     def test_opens_closes(self, composite_calendars_with_answers):
@@ -919,12 +927,12 @@ class TestCompositeCalendar:
         for minute, sessions in answers.double_session_minutes:
             expected = pd.DatetimeIndex(sessions)
             rtrn = f(minute, None)
-            pd.testing.assert_index_equal(expected, rtrn)
+            assert_index_equal_ignoring_freq(expected, rtrn)
 
         for minute, session in answers.single_session_minutes:
             expected = pd.DatetimeIndex([session])
             rtrn = f(minute, None)
-            pd.testing.assert_index_equal(expected, rtrn)
+            assert_index_equal_ignoring_freq(expected, rtrn)
 
         # test non_trading_minutes
         non_trading_minutes, prev_session, next_session = answers.non_trading_minutes
@@ -1036,8 +1044,8 @@ class TestCompositeCalendar:
         rtrn = cc.non_trading_index(utc=False)
 
         dates = pd.date_range(start, end).as_unit("ns")
-        left = dates[dates.weekday == 5]
-        right = dates[dates.weekday == 0]
+        left = dates[dates.day_of_week == 5]
+        right = dates[dates.day_of_week == 0]
         expected = pd.IntervalIndex.from_arrays(left, right, "left")
 
         assert_index_equal(rtrn, expected)

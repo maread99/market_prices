@@ -1196,12 +1196,12 @@ class TestRequestDataIntraday:
             assertions_intraday(df, interval, prices, start, end, expected_num_rows)
 
             assert cc.opens[slc].isin(df.index.left).all()
-            bv = cc.opens[slc].index.weekday == 0
+            bv = cc.opens[slc].index.day_of_week == 0
             assert not (cc.opens[slc][bv] - interval).isin(df.index.left).any()
             assert (cc.opens[slc][~bv] - interval)[1:].isin(df.index.left).all()
 
             assert sessions_last_indice.isin(df.index.right).all()
-            bv = sessions_last_indice.index.weekday == 4
+            bv = sessions_last_indice.index.day_of_week == 4
             assert not (sessions_last_indice[bv] + interval).isin(df.index.right).any()
             right_of_last_indice = sessions_last_indice[~bv] + interval
             assert right_of_last_indice[:-1].isin(df.index.right).all()
