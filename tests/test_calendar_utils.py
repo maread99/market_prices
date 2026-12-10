@@ -26,6 +26,14 @@ from market_prices import errors, helpers
 from market_prices.helpers import UTC
 from market_prices.intervals import TDInterval
 
+
+def assert_index_equal_ignoring_freq(left: pd.DatetimeIndex, right: pd.DatetimeIndex):
+    """Assert indexes are equal, disregarding their `freq` attributes."""
+    left = pd.DatetimeIndex(left.array, name=left.name, freq=None)
+    right = pd.DatetimeIndex(right.array, name=right.name, freq=None)
+    assert_index_equal(left, right)
+
+
 # ruff: noqa: FBT003  boolean-positional-value-in-call  # Happy to ignore here
 
 
@@ -836,16 +844,16 @@ class TestCompositeCalendar:
         start_ends = itertools.product(*args)
         rtrns = [f(start, end) for start, end in start_ends]
         for rtrn in rtrns:
-            assert_index_equal(rtrn, expected, check_freq=False)
+            assert_index_equal_ignoring_freq(rtrn, expected)
 
         # Verify can pass start / end as strings
         start = start_date.strftime("%Y-%m-%d")
         end = end_date.strftime("%Y-%m-%d")
-        assert_index_equal(f(start, end), expected, check_freq=False)
+        assert_index_equal_ignoring_freq(f(start, end), expected)
 
     def test_sessions(self, composite_calendars_with_answers):
         cc, answers = composite_calendars_with_answers
-        pd.testing.assert_index_equal(cc.sessions, answers.sessions, check_freq=False)
+        assert_index_equal_ignoring_freq(cc.sessions, answers.sessions)
         assert not cc.sessions.isin(answers.not_sessions).any()
 
     def test_opens_closes(self, composite_calendars_with_answers):
@@ -919,12 +927,12 @@ class TestCompositeCalendar:
         for minute, sessions in answers.double_session_minutes:
             expected = pd.DatetimeIndex(sessions)
             rtrn = f(minute, None)
-            pd.testing.assert_index_equal(expected, rtrn, check_freq=False)
+            assert_index_equal_ignoring_freq(expected, rtrn)
 
         for minute, session in answers.single_session_minutes:
             expected = pd.DatetimeIndex([session])
             rtrn = f(minute, None)
-            pd.testing.assert_index_equal(expected, rtrn, check_freq=False)
+            assert_index_equal_ignoring_freq(expected, rtrn)
 
         # test non_trading_minutes
         non_trading_minutes, prev_session, next_session = answers.non_trading_minutes
