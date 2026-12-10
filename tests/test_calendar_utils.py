@@ -740,7 +740,7 @@ class TestCompositeCalendar:
 
         too_early = cc.first_session - pd.Timedelta(1, "D")
         error_msg = (
-            f"Parameter `{param_name}` receieved as '{too_early}' although cannot"
+            f"Parameter `{param_name}` received as '{too_early}' although cannot"
             f" be earlier than the first session of calendar '{cc.name}'"
             f" ('{cc.first_session}')."
         )
@@ -749,7 +749,7 @@ class TestCompositeCalendar:
 
         too_late = cc.last_session + pd.Timedelta(1, "D")
         error_msg = (
-            f"Parameter `{param_name}` receieved as '{too_late}' although cannot"
+            f"Parameter `{param_name}` received as '{too_late}' although cannot"
             f" be later than the last session of calendar '{cc.name}'"
             f" ('{cc.last_session}')."
         )
