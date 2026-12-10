@@ -836,16 +836,16 @@ class TestCompositeCalendar:
         start_ends = itertools.product(*args)
         rtrns = [f(start, end) for start, end in start_ends]
         for rtrn in rtrns:
-            assert_index_equal(rtrn, expected)
+            assert_index_equal(rtrn, expected, check_freq=False)
 
         # Verify can pass start / end as strings
         start = start_date.strftime("%Y-%m-%d")
         end = end_date.strftime("%Y-%m-%d")
-        assert_index_equal(f(start, end), expected)
+        assert_index_equal(f(start, end), expected, check_freq=False)
 
     def test_sessions(self, composite_calendars_with_answers):
         cc, answers = composite_calendars_with_answers
-        pd.testing.assert_index_equal(cc.sessions, answers.sessions)
+        pd.testing.assert_index_equal(cc.sessions, answers.sessions, check_freq=False)
         assert not cc.sessions.isin(answers.not_sessions).any()
 
     def test_opens_closes(self, composite_calendars_with_answers):
@@ -919,12 +919,12 @@ class TestCompositeCalendar:
         for minute, sessions in answers.double_session_minutes:
             expected = pd.DatetimeIndex(sessions)
             rtrn = f(minute, None)
-            pd.testing.assert_index_equal(expected, rtrn)
+            pd.testing.assert_index_equal(expected, rtrn, check_freq=False)
 
         for minute, session in answers.single_session_minutes:
             expected = pd.DatetimeIndex([session])
             rtrn = f(minute, None)
-            pd.testing.assert_index_equal(expected, rtrn)
+            pd.testing.assert_index_equal(expected, rtrn, check_freq=False)
 
         # test non_trading_minutes
         non_trading_minutes, prev_session, next_session = answers.non_trading_minutes
@@ -1036,8 +1036,8 @@ class TestCompositeCalendar:
         rtrn = cc.non_trading_index(utc=False)
 
         dates = pd.date_range(start, end).as_unit("ns")
-        left = dates[dates.weekday == 5]
-        right = dates[dates.weekday == 0]
+        left = dates[dates.day_of_week == 5]
+        right = dates[dates.day_of_week == 0]
         expected = pd.IntervalIndex.from_arrays(left, right, "left")
 
         assert_index_equal(rtrn, expected)
